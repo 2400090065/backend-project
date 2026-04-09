@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Delivery Management</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        label { display: block; margin: 5px 0 2px; }
+        input, select { width: 300px; padding: 4px; }
+        button { margin-top: 10px; padding: 6px 12px; }
+        .message { margin-top: 20px; color: green; }
+    </style>
+</head>
+<body>
+<h1>Delivery Manager</h1>
+<form id="deliveryForm">
+    <label for="deliveryId">Delivery ID</label>
+    <input type="number" id="deliveryId" name="deliveryId" required>
+
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name">
+
+    <label for="date">Date</label>
+    <input type="date" id="date" name="date">
+
+    <label for="status">Status</label>
+    <select id="status" name="status">
+        <option value="PENDING">PENDING</option>
+        <option value="SHIPPED">SHIPPED</option>
+        <option value="DELIVERED">DELIVERED</option>
+    </select>
+
+    <label for="address">Address</label>
+    <input type="text" id="address" name="address">
+
+    <button type="button" onclick="addDelivery()">Add Delivery</button>
+</form>
+
+<button onclick="deleteDelivery()">Delete by ID</button>
+
+<div class="message" id="message"></div>
+
+<script>
+    function addDelivery() {
+        const data = {
+            deliveryId: document.getElementById('deliveryId').value,
+            name: document.getElementById('name').value,
+            date: document.getElementById('date').value,
+            status: document.getElementById('status').value,
+            address: document.getElementById('address').value
+        };
+        fetch('/api/deliveries', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        }).then(r => {
+            if (r.ok) return r.json();
+            throw new Error('Failed to add');
+        }).then(json => {
+            document.getElementById('message').textContent = 'Added delivery ' + json.deliveryId;
+        }).catch(e => {
+            document.getElementById('message').textContent = e;
+        });
+    }
+
+    function deleteDelivery() {
+        const id = document.getElementById('deliveryId').value;
+        if (!id) return;
+        fetch('/api/deliveries/' + id, { method: 'DELETE' }).then(r => {
+            if (r.status === 204) {
+                document.getElementById('message').textContent = 'Deleted delivery ' + id;
+            } else {
+                document.getElementById('message').textContent = 'Delete failed';
+            }
+        });
+    }
+</script>
+</body>
+</html>
